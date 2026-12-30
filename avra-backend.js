@@ -37,3 +37,4 @@ $('bSend')?.addEventListener('click',async e=>{e.preventDefault();e.stopImmediat
 $('avraClubForm')?.addEventListener('submit',async e=>{e.preventDefault();e.stopImmediatePropagation();const d=new FormData(e.currentTarget),v=k=>String(d.get(k)||'').trim(),row={name:v('name'),role:v('role'),company:v('company')||null,city:v('city'),sector:v('sector'),connection:v('connection'),languages:v('languages'),goal:v('goal'),contribution:v('contribution'),instagram:v('instagram')||null,phone:v('phone')||null,status:'new'};try{await insert('club_applications',row);const b=e.currentTarget.querySelector('button[type="submit"]');if(b)b.disabled=true;notify('Candidatura recebida pela equipe AVRA. Obrigado!');}catch(err){notify('Não foi possível registrar a candidatura: '+err.message);}},true);
 db.auth.getSession().then(({data})=>{if(data.session)checkSession();});publicLists();
 })();
+// Backend integration build: 2026-12-30
