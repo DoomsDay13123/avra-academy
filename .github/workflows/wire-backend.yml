@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/wire-backend.yml"
       - "avra-backend.js"
+      - "avra-admin-auth.js"
   workflow_dispatch:
 
 permissions:
