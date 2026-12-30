@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/wire-backend.yml"
-      - "avra-backend.js"
       - "avra-admin-auth.js"
   workflow_dispatch:
 
@@ -32,7 +31,6 @@ jobs:
               raise SystemExit("index.html has no closing body tag")
           tags = [
               '  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>',
-              '  <script src="./avra-backend.js"></script>',
               '  <script src="./avra-admin-auth.js"></script>',
           ]
           for tag in tags:
