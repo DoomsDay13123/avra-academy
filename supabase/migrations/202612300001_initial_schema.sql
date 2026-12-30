@@ -8,21 +8,25 @@ create table if not exists public.avra_admins (
   created_at timestamptz not null default now()
 );
 
-create or replace function public.is_avra_admin()
+create schema if not exists private;
+
+create or replace function private.is_avra_admin()
 returns boolean
 language sql
 stable
 security definer
-set search_path = public
-as $$
-  select exists (
-    select 1 from public.avra_admins a
-    where a.user_id = (select auth.uid())
-  );
-$$;
+set search_path = ''
+as $
+  select (select auth.uid()) is not null
+     and exists (
+       select 1 from public.avra_admins a
+       where a.user_id = (select auth.uid())
+     );
+$;
 
-revoke all on function public.is_avra_admin() from public;
-grant execute on function public.is_avra_admin() to authenticated;
+revoke all on function private.is_avra_admin() from public, anon;
+grant usage on schema private to authenticated;
+grant execute on function private.is_avra_admin() to authenticated;
 
 create table if not exists public.course_leads (
   id uuid primary key default gen_random_uuid(),
@@ -85,7 +89,7 @@ alter table public.public_profiles enable row level security;
 
 drop policy if exists "Admins can read admin list" on public.avra_admins;
 create policy "Admins can read admin list" on public.avra_admins
-  for select to authenticated using (public.is_avra_admin());
+  for select to authenticated using (private.is_avra_admin());
 
 drop policy if exists "Public can submit course leads" on public.course_leads;
 create policy "Public can submit course leads" on public.course_leads
@@ -97,7 +101,7 @@ create policy "Public can submit course leads" on public.course_leads
 
 drop policy if exists "Admins manage course leads" on public.course_leads;
 create policy "Admins manage course leads" on public.course_leads
-  for all to authenticated using (public.is_avra_admin()) with check (public.is_avra_admin());
+  for all to authenticated using (private.is_avra_admin()) with check (private.is_avra_admin());
 
 drop policy if exists "Public can submit club applications" on public.club_applications;
 create policy "Public can submit club applications" on public.club_applications
@@ -105,7 +109,7 @@ create policy "Public can submit club applications" on public.club_applications
 
 drop policy if exists "Admins manage club applications" on public.club_applications;
 create policy "Admins manage club applications" on public.club_applications
-  for all to authenticated using (public.is_avra_admin()) with check (public.is_avra_admin());
+  for all to authenticated using (private.is_avra_admin()) with check (private.is_avra_admin());
 
 drop policy if exists "Public can submit reviews for moderation" on public.reviews;
 create policy "Public can submit reviews for moderation" on public.reviews
@@ -117,7 +121,7 @@ create policy "Public can read approved reviews" on public.reviews
 
 drop policy if exists "Admins manage reviews" on public.reviews;
 create policy "Admins manage reviews" on public.reviews
-  for all to authenticated using (public.is_avra_admin()) with check (public.is_avra_admin());
+  for all to authenticated using (private.is_avra_admin()) with check (private.is_avra_admin());
 
 drop policy if exists "Public can submit profiles for moderation" on public.public_profiles;
 create policy "Public can submit profiles for moderation" on public.public_profiles
@@ -129,7 +133,7 @@ create policy "Public can read approved profiles" on public.public_profiles
 
 drop policy if exists "Admins manage profiles" on public.public_profiles;
 create policy "Admins manage profiles" on public.public_profiles
-  for all to authenticated using (public.is_avra_admin()) with check (public.is_avra_admin());
+  for all to authenticated using (private.is_avra_admin()) with check (private.is_avra_admin());
 
 grant insert on public.course_leads, public.club_applications, public.reviews, public.public_profiles to anon, authenticated;
 grant select on public.reviews, public.public_profiles to anon, authenticated;
