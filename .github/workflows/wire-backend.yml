@@ -1,0 +1,47 @@
+name: Wire AVRA backend into website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/wire-backend.yml"
+      - "avra-backend.js"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  wire-backend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Add Supabase scripts to index.html
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("index.html")
+          s = p.read_text(encoding="utf-8")
+          marker = "</body>"
+          tags = '  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n  <script src="./avra-backend.js"></script>\n'
+          if marker not in s:
+              raise SystemExit("index.html has no closing body tag")
+          if "./avra-backend.js" not in s:
+              s = s.replace(marker, tags + marker, 1)
+              p.write_text(s, encoding="utf-8")
+          PY
+      - name: Commit website integration
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Load AVRA Supabase backend"
+            git push origin main
+          else
+            echo "Website already loads the backend."
+          fi
