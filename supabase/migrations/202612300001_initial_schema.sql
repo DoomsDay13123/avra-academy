@@ -16,13 +16,13 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $avra_admin$
   select (select auth.uid()) is not null
      and exists (
        select 1 from public.avra_admins a
        where a.user_id = (select auth.uid())
      );
-$;
+$avra_admin$;
 
 revoke all on function private.is_avra_admin() from public, anon;
 grant usage on schema private to authenticated;
